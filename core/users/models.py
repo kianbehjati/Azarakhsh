@@ -8,6 +8,9 @@ from django.db import models
 from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
 
+from .validators import validate_iranian_mobile_number
+from .validators import validate_iranian_national_id
+
 
 class UserRole(models.TextChoices):
     CUSTOMER = "CUSTOMER", _("Customer")
@@ -47,7 +50,12 @@ class UserManager(BaseUserManager):
 
 class User(AbstractBaseUser, PermissionsMixin):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    mobile = models.CharField(_("Mobile"), max_length=32, unique=True)
+    mobile = models.CharField(
+        _("Mobile"),
+        max_length=32,
+        unique=True,
+        validators=[validate_iranian_mobile_number],
+    )
     role = models.CharField(
         _("Role"),
         max_length=32,
@@ -71,6 +79,10 @@ class User(AbstractBaseUser, PermissionsMixin):
     def __str__(self) -> str:
         return self.mobile
 
+    def save(self, *args, **kwargs):
+        validate_iranian_mobile_number(self.mobile)
+        super().save(*args, **kwargs)
+
 
 class Customer(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
@@ -86,6 +98,7 @@ class Customer(models.Model):
         max_length=32,
         null=True,
         blank=True,
+        validators=[validate_iranian_national_id],
     )
     mobile = models.CharField(_("Mobile"), max_length=32, db_index=True)
     created_at = models.DateTimeField(_("Created at"), auto_now_add=True)
@@ -103,3 +116,8 @@ class Customer(models.Model):
 
     def __str__(self) -> str:
         return f"{self.first_name} {self.last_name}".strip() or self.mobile
+
+    def save(self, *args, **kwargs):
+        if self.national_id:
+            validate_iranian_national_id(self.national_id)
+        super().save(*args, **kwargs)

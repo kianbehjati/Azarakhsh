@@ -42,7 +42,7 @@ Tasks:
 **Goal:** Custom user model and authentication foundation. Covers DD #3.1, #10 (session auth parts).
 
 Tasks:
-1. Create `identity` app with custom `User` (`mobile` unique, `is_active`, `created_at`, role field). Set `AUTH_USER_MODEL` before the first migration. If the project already has migrations against the default user, reset the DB and regenerate.
+1. Create `users` app with custom `User` (`mobile` unique, `is_active`, `created_at`, role field). Set `AUTH_USER_MODEL` before the first migration. If the project already has migrations against the default user, reset the DB and regenerate.
 2. Roles enum: `CUSTOMER`, `SALES_OPERATOR`, `SALES_MANAGER`, `FINANCE_OPERATOR`, `SYSTEM_ADMIN`.
 3. Session auth config: `HttpOnly`, `Secure` (prod), `SameSite`, CSRF for mutations.
 4. Rate limiting for auth routes (DRF throttling with Redis cache).
