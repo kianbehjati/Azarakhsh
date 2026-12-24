@@ -5,7 +5,7 @@ from core.vehicles.models import VehicleModel
 from core.vehicles.models import VehicleVariant
 
 
-def get_all_vehicles():
+def _get_public_vehicles():
     images = VehicleImage.objects.order_by("sort_order", "id")
     variants = (
         VehicleVariant.objects.filter(is_active=True)
@@ -21,5 +21,9 @@ def get_all_vehicles():
     )
 
 
-def get_vehicle_by_id(uuid):
-    return VehicleModel.objects.filter(id=uuid)
+def get_all_vehicles():
+    return _get_public_vehicles()
+
+
+def get_vehicle_by_id(vehicle_id):
+    return _get_public_vehicles().get(id=vehicle_id)
