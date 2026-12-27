@@ -19,6 +19,7 @@ from core.vehicles.permissions import OnlyAdminAndSalesManager
 from core.vehicles.selectors import get_all_vehicles
 from core.vehicles.selectors import get_vehicle_by_id
 from core.vehicles.serializers.vehicle_serializer import VehicleModelSerializer
+from core.vehicles.throttles import BrandCreateThrottle
 
 if TYPE_CHECKING:
     from rest_framework.request import Request
@@ -100,6 +101,7 @@ class VehicleDetailAPI(APIView):
 
 class BrandCreateAPI(APIView):
     permission_classes = [OnlyAdminAndSalesManager]
+    throttle_classes = [BrandCreateThrottle]
 
     @extend_schema(
         operation_id="brands_create",
@@ -141,7 +143,11 @@ class BrandCreateAPI(APIView):
                 model = VehicleBrand
                 exclude = ["id"]
 
-        serializer = VehicleBrandSerializer(data=request.data)
+        data = request.data.copy()
+        if "is_active" not in data:
+            data["is_active"] = True
+
+        serializer = VehicleBrandSerializer(data=data)
         serializer.is_valid(raise_exception=True)
         serializer.save()
         return Response(serializer.data, status=status.HTTP_201_CREATED)
