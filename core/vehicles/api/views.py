@@ -1,26 +1,34 @@
+from typing import TYPE_CHECKING
+
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter
 from drf_spectacular.utils import OpenApiResponse
 from drf_spectacular.utils import extend_schema
 from drf_spectacular.utils import inline_serializer
 from rest_framework import serializers
+from rest_framework import status
 from rest_framework.exceptions import NotFound
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from core.vehicles.models import VehicleBrand
 from core.vehicles.models import VehicleModel
+from core.vehicles.permissions import OnlyAdminAndSalesManager
 from core.vehicles.selectors import get_all_vehicles
 from core.vehicles.selectors import get_vehicle_by_id
 from core.vehicles.serializers.vehicle_serializer import VehicleModelSerializer
+
+if TYPE_CHECKING:
+    from rest_framework.request import Request
 
 
 class VehiclePagination(PageNumberPagination):
     page_size = 20
 
 
-class VehicleListAPIView(APIView):
+class VehicleListAPI(APIView):
     permission_classes = [AllowAny]
     authentication_classes = []
 
@@ -63,7 +71,7 @@ class VehicleListAPIView(APIView):
         return paginator.get_paginated_response(serializer.data)
 
 
-class VehicleDetailAPIView(APIView):
+class VehicleDetailAPI(APIView):
     permission_classes = [AllowAny]
     authentication_classes = []
 
@@ -88,3 +96,52 @@ class VehicleDetailAPIView(APIView):
 
         serializer = VehicleModelSerializer(vehicle)
         return Response(serializer.data)
+
+
+class BrandCreateAPI(APIView):
+    permission_classes = [OnlyAdminAndSalesManager]
+
+    @extend_schema(
+        operation_id="brands_create",
+        tags=["vehicles"],
+        summary="Create a brand",
+        description="Create a new vehicle brand.",
+        request=inline_serializer(
+            name="VehicleBrandCreateRequest",
+            fields={
+                "name": serializers.CharField(max_length=255),
+                "slug": serializers.SlugField(max_length=255),
+                "logo_key": serializers.CharField(
+                    max_length=512,
+                    required=False,
+                    allow_blank=True,
+                ),
+                "is_active": serializers.BooleanField(
+                    required=False,
+                    default=True,
+                ),
+            },
+        ),
+        responses={
+            201: inline_serializer(
+                name="VehicleBrandCreateResponse",
+                fields={
+                    "name": serializers.CharField(max_length=255),
+                    "slug": serializers.SlugField(max_length=255),
+                    "logo_key": serializers.CharField(max_length=512),
+                    "is_active": serializers.BooleanField(),
+                },
+            ),
+            400: OpenApiResponse(description="Invalid brand data."),
+        },
+    )
+    def post(self, request: Request):
+        class VehicleBrandSerializer(serializers.ModelSerializer):
+            class Meta:
+                model = VehicleBrand
+                exclude = ["id"]
+
+        serializer = VehicleBrandSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data, status=status.HTTP_201_CREATED)

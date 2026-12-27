@@ -1,13 +1,15 @@
 from django.urls import path
 
-from core.vehicles.api.views import VehicleDetailAPIView
-from core.vehicles.api.views import VehicleListAPIView
+from core.vehicles.api.views import BrandCreateAPI
+from core.vehicles.api.views import VehicleDetailAPI
+from core.vehicles.api.views import VehicleListAPI
 
 urlpatterns = [
-    path("vehicles", VehicleListAPIView.as_view(), name="vehicle-list"),
+    path("vehicles", VehicleListAPI.as_view(), name="vehicle-list"),
     path(
         "vehicles/<uuid:vehicle_id>",
-        VehicleDetailAPIView.as_view(),
+        VehicleDetailAPI.as_view(),
         name="vehicle-detail",
     ),
+    path("admin/brand", BrandCreateAPI.as_view(), name="brand-create"),
 ]
