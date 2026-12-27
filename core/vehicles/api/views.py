@@ -151,3 +151,23 @@ class BrandCreateAPI(APIView):
         serializer.is_valid(raise_exception=True)
         serializer.save()
         return Response(serializer.data, status=status.HTTP_201_CREATED)
+
+
+class ModelsCreateAPI(APIView):
+    permission_classes = [OnlyAdminAndSalesManager]
+
+    def post(self, request: Request):
+
+        class VehicleModelSerializer(serializers.ModelSerializer):
+            class Meta:
+                model = VehicleModel
+                exclude = ["id"]
+
+        data = request.data.copy()
+        if "is_active" not in data:
+            data["is_active"] = True
+
+        serializer = VehicleModelSerializer(data=data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
