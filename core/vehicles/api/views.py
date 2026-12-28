@@ -13,13 +13,15 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from core.vehicles.models import VehicleBrand
 from core.vehicles.models import VehicleModel
 from core.vehicles.permissions import OnlyAdminAndSalesManager
 from core.vehicles.selectors import get_all_vehicles
 from core.vehicles.selectors import get_vehicle_by_id
 from core.vehicles.serializers.vehicle_serializer import VehicleModelSerializer
-from core.vehicles.throttles import BrandCreateThrottle
+from core.vehicles.services import create_vehicle_brand
+from core.vehicles.services import create_vehicle_model
+from core.vehicles.services import update_vehicle_model
+from core.vehicles.throttles import VehiclePostThrottle
 
 if TYPE_CHECKING:
     from rest_framework.request import Request
@@ -101,7 +103,7 @@ class VehicleDetailAPI(APIView):
 
 class BrandCreateAPI(APIView):
     permission_classes = [OnlyAdminAndSalesManager]
-    throttle_classes = [BrandCreateThrottle]
+    throttle_classes = [VehiclePostThrottle]
 
     @extend_schema(
         operation_id="brands_create",
@@ -138,36 +140,86 @@ class BrandCreateAPI(APIView):
         },
     )
     def post(self, request: Request):
-        class VehicleBrandSerializer(serializers.ModelSerializer):
-            class Meta:
-                model = VehicleBrand
-                exclude = ["id"]
-
-        data = request.data.copy()
-        if "is_active" not in data:
-            data["is_active"] = True
-
-        serializer = VehicleBrandSerializer(data=data)
-        serializer.is_valid(raise_exception=True)
-        serializer.save()
-        return Response(serializer.data, status=status.HTTP_201_CREATED)
+        data = create_vehicle_brand(request.data)
+        return Response(data, status=status.HTTP_201_CREATED)
 
 
 class ModelsCreateAPI(APIView):
     permission_classes = [OnlyAdminAndSalesManager]
 
+    @extend_schema(
+        operation_id="models_create",
+        tags=["vehicles"],
+        summary="Create a model",
+        description="Create a new vehicle model.",
+        request=inline_serializer(
+            name="VehicleModelCreateRequest",
+            fields={
+                "brand": serializers.UUIDField(),
+                "name": serializers.CharField(max_length=255),
+                "slug": serializers.SlugField(max_length=255),
+                "is_active": serializers.BooleanField(
+                    required=False,
+                    default=True,
+                ),
+            },
+        ),
+        responses={
+            201: inline_serializer(
+                name="VehicleModelCreateResponse",
+                fields={
+                    "brand": serializers.UUIDField(),
+                    "name": serializers.CharField(max_length=255),
+                    "slug": serializers.SlugField(max_length=255),
+                    "is_active": serializers.BooleanField(),
+                },
+            ),
+            400: OpenApiResponse(description="Invalid model data."),
+        },
+    )
     def post(self, request: Request):
+        data = create_vehicle_model(request.data)
+        return Response(data, status=status.HTTP_201_CREATED)
 
-        class VehicleModelSerializer(serializers.ModelSerializer):
-            class Meta:
-                model = VehicleModel
-                exclude = ["id"]
 
-        data = request.data.copy()
-        if "is_active" not in data:
-            data["is_active"] = True
+class VehiclePatchAPI(APIView):
+    permission_classes = [OnlyAdminAndSalesManager]
+    throttle_classes = [VehiclePostThrottle]
 
-        serializer = VehicleModelSerializer(data=data)
-        serializer.is_valid(raise_exception=True)
-        serializer.save()
-        return Response(serializer.data, status=status.HTTP_201_CREATED)
+    @extend_schema(
+        operation_id="vehicles_partial_update",
+        tags=["vehicles"],
+        summary="Update a vehicle",
+        description="Partially update an existing vehicle model.",
+        request=inline_serializer(
+            name="VehicleModelPatchRequest",
+            fields={
+                "brand": serializers.UUIDField(required=False),
+                "name": serializers.CharField(
+                    max_length=255,
+                    required=False,
+                ),
+                "slug": serializers.SlugField(
+                    max_length=255,
+                    required=False,
+                ),
+                "is_active": serializers.BooleanField(required=False),
+            },
+        ),
+        responses={
+            206: inline_serializer(
+                name="VehicleModelPatchResponse",
+                fields={
+                    "brand": serializers.UUIDField(),
+                    "name": serializers.CharField(max_length=255),
+                    "slug": serializers.SlugField(max_length=255),
+                    "is_active": serializers.BooleanField(),
+                },
+            ),
+            400: OpenApiResponse(description="Invalid model data."),
+            404: OpenApiResponse(description="Vehicle model not found."),
+        },
+    )
+    def patch(self, request: Request, vehicle_id):
+        data = update_vehicle_model(vehicle_id, request.data)
+        return Response(data, status=status.HTTP_206_PARTIAL_CONTENT)

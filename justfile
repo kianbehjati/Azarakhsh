@@ -4,6 +4,7 @@ export COMPOSE_FILE := "docker-compose.local.yml"
 ## Exercise caution before expanding its usage in production environments.
 ## For more information, see https://github.com/casey/just/issues/2473 .
 
+set shell := ["cmd.exe", "/c"]
 
 # Default command to list all available commands.
 default:
@@ -39,4 +40,4 @@ manage +args:
 
 # pytest: Run tests with pytest.
 pytest *args:
-    @docker compose run --rm django pytest {{args}}
+    @docker compose exec django pytest {{args}}

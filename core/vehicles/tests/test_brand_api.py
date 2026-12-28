@@ -2,7 +2,6 @@ import uuid
 from typing import TYPE_CHECKING
 
 import pytest
-from django.core.cache import cache
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError
 from rest_framework import status
@@ -35,13 +34,6 @@ def second_admin_user(db):
         mobile="+989998887765",
         role=UserRole.SYSTEM_ADMIN,
     )
-
-
-@pytest.fixture
-def clear_cache():
-    cache.clear()
-    yield
-    cache.clear()
 
 
 RATE_LIMIT = 30
@@ -213,7 +205,6 @@ def test_create_brand_generates_id_server_side(
 
 
 def test_create_brand_is_limited_to_30_requests_per_minute_per_user(
-    clear_cache,
     brand_create_url,
     client: APIClient,
     admin_user,

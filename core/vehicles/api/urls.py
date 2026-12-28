@@ -4,6 +4,7 @@ from core.vehicles.api.views import BrandCreateAPI
 from core.vehicles.api.views import ModelsCreateAPI
 from core.vehicles.api.views import VehicleDetailAPI
 from core.vehicles.api.views import VehicleListAPI
+from core.vehicles.api.views import VehiclePatchAPI
 
 urlpatterns = [
     path("vehicles", VehicleListAPI.as_view(), name="vehicle-list"),
@@ -14,4 +15,9 @@ urlpatterns = [
     ),
     path("admin/brand", BrandCreateAPI.as_view(), name="brand-create"),
     path("admin/models", ModelsCreateAPI.as_view(), name="models-create"),
+    path(
+        "admin/vehicles/<uuid:vehicle_id>",
+        VehiclePatchAPI.as_view(),
+        name="vehicle-patch",
+    ),
 ]
