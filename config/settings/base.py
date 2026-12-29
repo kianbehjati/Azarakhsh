@@ -99,6 +99,7 @@ LOCAL_APPS = [
     "core.users",
     "core.vehicles",
     "core.inventory",
+    "core.audit",
     # Your stuff: custom apps go here
 ]
 # https://docs.djangoproject.com/en/dev/ref/settings/#installed-apps

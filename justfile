@@ -20,6 +20,11 @@ up:
     @echo "Starting up containers..."
     @docker compose up -d --remove-orphans
 
+# start: start the container(s).
+start *args:
+    @echo "Starting containers..."
+    @docker compose start {{args}}
+
 # down: Stop containers.
 down:
     @echo "Stopping containers..."
