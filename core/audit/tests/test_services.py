@@ -3,7 +3,7 @@ import uuid
 from django.contrib.auth import get_user_model
 
 from core.audit.models import AuditLog
-from core.audit.services import create_audit
+from core.audit.services import create_auditlog
 from core.users.models import UserRole
 
 User = get_user_model()
@@ -25,7 +25,7 @@ class TestAuditServices:
     def test_audit_creation(self, db):
         user = User.objects.create(mobile="+989998887766", role=UserRole.SYSTEM_ADMIN)
 
-        audit = create_audit(
+        audit = create_auditlog(
             actor=user, action="Create User", entity_type="User", entity_id=uuid.uuid4()
         )
 
