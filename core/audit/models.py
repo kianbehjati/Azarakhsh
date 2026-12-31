@@ -17,9 +17,7 @@ class AuditLog(models.Model):
         related_name="audit_logs",
     )
     actor_role_snapshot = models.CharField(
-        _("Actor role snapshot"),
-        max_length=32,
-        choices=UserRole.choices,
+        _("Actor role snapshot"), max_length=32, choices=UserRole.choices, blank=True
     )
     action = models.CharField(_("Action"), max_length=100)
     entity_type = models.CharField(_("Entity type"), max_length=100)
